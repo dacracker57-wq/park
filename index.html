@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Parking Payment</title>
+ <style>
+ * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+ body { background: #f0f2f5; padding: 20px; min-height: 100vh; }
+ .container { max-width: 600px; margin: auto; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); padding: 30px; }
+ h1 { color: #1a202c; text-align: center; margin-bottom: 20px; font-size: 1.8rem; }
+ .step { display: none; }
+ .step.active { display: block; animation: fadeIn 0.3s; }
+ @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+ .form-group { margin-bottom: 18px; }
+ label { display: block; margin-bottom: 5px; font-weight: 500; color: #2d3748; }
+ input, select { width: 100%; padding: 10px 12px; border: 2px solid #cbd5e0; border-radius: 8px; font-size: 1rem; transition: border-color 0.2s; background: #fff; }
+ input:focus, select:focus { outline: none; border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,0.15); }
+ input.error { border-color: #e53e3e; background: #fff5f5; }
+ .error-msg { color: #e53e3e; font-size: 0.85rem; margin-top: 3px; display: none; }
+ .error-visible .error-msg { display: block; }
+ .btn { display: block; width: 100%; padding: 12px 20px; background: #4299e1; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
+ .btn:hover { background: #3182ce; }
+ .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+ .success { text-align: center; padding: 30px; background: #f0fff4; border-radius: 8px; margin-top: 20px; color: #2b7a3b; }
+ .price-tag { background: #e6fffa; border: 1px solid #b2f5ea; padding: 8px 12px; border-radius: 20px; display: inline-block; font-weight: 600; color: #00695c; margin: 2px 6px; }
+ .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+ .header-row h2 { font-size: 1.2rem; color: #2d3748; }
+ .nav-dots { display: flex; justify-content: space-between; margin-bottom: 20px; }
+ .nav-dot { width: 12px; height: 12px; background: #cbd5e0; border-radius: 50%; transition: background 0.3s; }
+ .nav-dot.active { background: #4299e1; }
+ .nav-dot label { display: none; } /* hide labels */
+ .nav-dot label:hover { display: block; font-size: 0.8rem; color: #2d3748; }
+ .nav-dot.active label { display: block; }
+ #summary { margin-top: 20px; padding: 15px; background: #f7fafc; border-radius: 8px; font-size: 0.9rem; color: #4a5568; }
+ .hidden { display: none; }
+ .info-row { display: flex; gap: 12px; margin-bottom: 10px; }
+ .info-row label { flex: 0 0 40px; }
+ .info-row input { flex: 1; }
+ .info-row input:focus { background: #ebf8ff; }
+ .info-row .error { flex: 1; }
+ </style>
+</head>
+<body>
+
+<div class="container">
+ <h1>🚗 Parking Payment</h1>
+ <div id="summary" class="hidden"></div>
+
+ <!-- Step 1: Personal Info -->
+ <div class="step active" id="step1">
+ <div class="header-row">
+ <h2>1. Personal Information</h2>
+ </div>
+ <form id="step1Form">
+ <div class="form-group">
+ <label for="firstName">First Name</label>
+ <input type="text" id="firstName" placeholder="e.g. John" />
+ <div class="error-msg">First name is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="lastName">Last Name</label>
+ <input type="text" id="lastName" placeholder="e.g. Doe" />
+ <div class="error-msg">Last name is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="phone">Phone Number</label>
+ <input type="tel" id="phone" placeholder="(123) 456-7890" />
+ <div class="error-msg">Phone number is required and must be a valid US number (10 digits).</div>
+ </div>
+ </form>
+ </div>
+
+ <!-- Step 2: Vehicle & Time -->
+ <div class="step" id="step2">
+ <div class="header-row">
+ <h2>2. Vehicle & Duration</h2>
+ </div>
+ <form id="step2Form">
+ <div class="form-group">
+ <label for="carYear">Car Year</label>
+ <input type="text" id="carYear" placeholder="e.g. 2020" maxlength="4" />
+ <div class="error-msg">Year is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="carMake">Make</label>
+ <input type="text" id="carMake" placeholder="e.g. Toyota" />
+ <div class="error-msg">Make is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="carModel">Model</label>
+ <input type="text" id="carModel" placeholder="e.g. Camry" />
+ <div class="error-msg">Model is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="licensePlate">License Plate</label>
+ <input type="text" id="licensePlate" placeholder="e.g. ABC-1234" />
+ <div class="error-msg">License plate is required.</div>
+ </div>
+ <div class="form-group">
+ <label>Duration Selection</label>
+ <div>
+ <span class="price-tag">6 hours – $5</span>
+ </div>
+ <input type="radio" id="6hrs" name="duration" value="6" data-price="5" />
+ <input type="radio" id="12hrs" name="duration" value="12" data-price="10" />
+ <input type="radio" id="24hrs" name="duration" value="24" data-price="15" />
+ <div class="error-msg">Please select a duration.</div>
+ </div>
+ </form>
+ </div>
+
+ <!-- Step 3: Payment Billing -->
+ <div class="step" id="step3">
+ <div class="header-row">
+ <h2>3. Payment Billing</h2>
+ </div>
+ <form id="step3Form">
+ <div class="form-group">
+ <label for="cardholderName">Cardholder Name</label>
+ <input type="text" id="cardholderName" placeholder="e.g. John Doe" />
+ <div class="error-msg">Cardholder name is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="billingAddress">Billing Address</label>
+ <input type="text" id="billingAddress" placeholder="e.g. 123 Main St" />
+ <div class="error-msg">Billing address is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="city">City</label>
+ <input type="text" id="city" placeholder="e.g. New York" />
+ <div class="error-msg">City is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="state">State</label>
+ <input type="text" id="state" placeholder="e.g. NY" />
+ <div class="error-msg">State is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="zip">Zip Code</label>
+ <input type="text" id="zip" placeholder="e.g. 10001" />
+ <div class="error-msg">Zip code is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="ccNumber">Card Number</label>
+ <input type="text" id="ccNumber" placeholder="1234 5678 9012 3456" maxlength="19" />
+ <div class="error-msg">Card number must be 15-16 digits and pass validation.</div>
+ </div>
+ <div class="form-group">
+ <label for="expMonth">Expiration Month</label>
+ <select id="expMonth">
+ <option value="01">01</option><option value="02">02</option><option value="03">03</option>
+ <option value="04">04</option><option value="05">05</option><option value="06">06</option>
+ <option value="07">07</option><option value="08">08</option><option value="09">09</option>
+ <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+ </select>
+ <div class="error-msg">Month is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="expYear">Expiration Year</label>
+ <select id="expYear">
+ <option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option>
+ <option value="2028">2028</option><option value="2029">2029</option>
+ </select>
+ <div class="error-msg">Year is required.</div>
+ </div>
+ <div class="form-group">
+ <label for="cvv">CVV</label>
+ <input type="text" id="cvv" placeholder="e.g. 123" maxlength="3" />
+ <div class="error-msg">CVV is required (3 digits).</div>
+ </div>
+ </form>
+ </div>
+
+ <!-- Step 4: Success -->
+ <div class="step" id="step4">
+ <div class="success">
+ <h2>✅ Payment Complete!</h2>
+ <p>Thank you for your payment. A receipt has been generated.</p>
+ <p>Here is your summary:</p>
+ <div id="receipt"></div>
+ <p><br><a href="#" onclick="location.reload()">Start a new payment</a></p>
+ </div>
+ </div>
+
+ <!-- Navigation dots -->
+ <div class="nav-dots">
+ <div class="nav-dot active"><label for="nav1">1. Personal</label></div>
+ <div class="nav-dot"><label for="nav2">2. Vehicle & Time</label></div>
+ <div class="nav-dot"><label for="nav3">3. Payment</label></div>
+ <div class="nav-dot"><label for="nav4">4. Complete</label></div>
+ </div>
+
+ <button class="btn" id="nextBtn" disabled>Next →</button>
+ <button class="btn" id="prevBtn" style="margin-top:10px" disabled>← Previous</button>
+</div>
+
+<script>
+ // State management
+ const steps = ['step1', 'step2', 'step3', 'step4'];
+ let currentStep = 0;
+ let data = {};
+
+ // Auto-format phone as it's typed (US format)
+ const phoneInput = document.getElementById('phone');
+ phoneInput.addEventListener('input', function(e) {
+ let val = this.value.replace(/\D/g, ''); // keep only digits
+ if (val.length > 10) val = val.slice(0,10);
+ // format as (xxx) xxx-xxxx
+ if (val.length === 3) this.value = `(${val})`;
+ else if (val.length === 6) this.value = `${val.slice(0,3)}-${val.slice(3)}`;
+ else if (val.length === 10) this.value = `${val.slice(0,3)}-${val.slice(3,6)}-${val.slice(6)}`;
+ });
+
+ // Step 2: select duration
+ document.querySelectorAll('input[name="duration"]').forEach(radio => {
+ radio.addEventListener('change', function() {
+ data.duration = this.value;
+ data.price = this.dataset.price;
+ });
+ });
+
+ // Luhn algorithm for credit card validation
+ function luhnCheck(cardNumber) {
+ let sum = 0;
+ let digits = cardNumber.replace(/\D/g, '');
+ for (let i = digits.length - 1; i >= 0; i--) {
+ let d = parseInt(digits.charAt(i));
+ if (i % 2 === 0) { // double every second digit from right
+ d = d * 2;
+ if (d > 9) d -= 9;
+ }
+ sum += d;
+ }
+ return sum % 10 === 0;
+ }
+
+ // Validate fields with error messages
+ function validateField(input, errorId) {
+ const err = input.parentElement.querySelector('.error-msg');
+ if (!input.value.trim()) {
+ input.classList.add('error');
+ if (err) err.classList.add('error-visible');
+ return false;
+ } else {
+ input.classList.remove('error');
+ if (err) err.classList.remove('error-visible');
+ return true;
+ }
+ }
+
+ function validatePhone() {
+ const phone = phoneInput.value.replace(/\D/g, '');
+ if (phone.length < 10) {
+ phoneInput.classList.add('error');
+ phoneInput.parentElement.querySelector('.error-msg').classList.add('error-visible');
+ return false;
+ } else {
+ phoneInput.classList.remove('error');
+ phoneInput.parentElement.querySelector('.error-msg').classList.remove('error-visible');
+ return true;
+ }
+ }
+
+ // On submit for each step
+ document.getElementById('step1Form').addEventListener('submit', function(e) {
+ e.preventDefault();
+ // Validate required fields
+ if (!validateField(document.getElementById('firstName'), 'step1Form')) return;
+ if (!validateField(document.getElementById('lastName'), 'step1Form')) return;
+ if (!validatePhone()) return;
+ data.firstName = document.getElementById('firstName').value.trim();
+ data.lastName = document.getElementById('lastName').value.trim();
+ data.phone = phoneInput.value;
+ // Move to next step
+ goToStep(2);
+ });
+
+ document.getElementById('step2Form').addEventListener('submit', function(e) {
+ e.preventDefault();
+ if (!validateField(document.getElementById('carYear'), 'step2Form')) return;
+ if (!validateField(document.getElementById('carMake'), 'step2Form')) return;
+ if (!validateField(document.getElementById('carModel'), 'step2Form')) return;
+ if (!validateField(document.getElementById('licensePlate'), 'step2Form')) return;
+ // Duration is already captured via radio change
+ goToStep(3);
+ });
+
+ document.getElementById('step3Form').addEventListener('submit', function(e) {
+ e.preventDefault();
+ if (!validateField(document.getElementById('cardholderName'), 'step3Form')) return;
+ if (!validateField(document.getElementById('billingAddress'), 'step3Form')) return;
+ if (!validateField(document.getElementById('city'), 'step3Form')) return;
+ if (!validateField(document.getElementById('state'), 'step3Form')) return;
+ if (!validateField(document.getElementById('zip'), 'step3Form')) return;
+ if (!validateField(document.getElementById('ccNumber'), 'step3Form')) return;
+ if (!validateField(document.getElementById('expMonth'), 'step3Form')) return;
+ if (!validateField(document.getElementById('expYear'), 'step3Form')) return;
+ if (!validateField(document.getElementById('cvv'), 'step3Form')) return;
+ // CC Luhn check (ignore length errors from maxlength)
+ const ccNumber = document.getElementById('ccNumber').value.replace(/\D/g, '');
+ if (ccNumber.length !== 16 || !luhnCheck(ccNumber)) {
+ document.getElementById('ccNumber').classList.add('error');
+ document.getElementById('ccNumber').parentElement.querySelector('.error-msg').classList.add('error-visible');
+ return;
+ }
+ // Proceed to success
+ goToStep(4);
+ });
+
+ function goToStep(stepNum) {
+ currentStep = stepNum;
+ // Hide all steps
+ document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+ document.getElementById(steps[stepNum-1]).classList.add('active');
+ // Update navigation dots
+ const navDots = document.querySelectorAll('.nav-dot');
+ navDots.forEach((dot, index) => {
+ dot.classList.toggle('active', index === stepNum);
+ });
+ // Enable/Disable navigation buttons
+ document.getElementById('prevBtn').disabled = stepNum === 0;
+ document.getElementById('nextBtn').disabled = stepNum === 3; // step4 has no next
+ if (stepNum === 3) {
+ // Show summary on success
+ document.getElementById('receipt').innerHTML = `
+ <p><strong>Name:</strong> ${data.firstName} ${data.lastName}<br>
+ <strong>Phone:</strong> ${data.phone}<br>
+ <strong>Vehicle:</strong> ${data.carYear} ${data.carMake} ${data.carModel}<br>
+ <strong>Plate:</strong> ${data.licensePlate}<br>
+ <strong>Duration:</strong> ${data.duration} hours for $${data.price}<br>
+ <strong>Payment:</strong> ${data.cardholderName}<br>
+ <strong>Card:</strong> **** ${data.ccNumber.slice(-4)}<br>
+ <strong>Billing:</strong> ${data.billingAddress}<br>
+ <strong>City:</strong> ${data.city}, ${data.state} ${data.zip}<br>
+ </p>`;
+ data.summary = document.getElementById('receipt').innerHTML;
+ }
+ // Save data if not on step4
+ if (currentStep < 3) {
+ // Here we could send data to a server; for now we store in localStorage for demo
+ localStorage.setItem('parkingData', JSON.stringify(data));
+ }
+ }
+
+ document.getElementById('nextBtn').addEventListener('click', function() {
+ if (currentStep < 3) {
+ goToStep(currentStep + 1);
+ }
+ });
+
+ document.getElementById('prevBtn').addEventListener('click', function() {
+ if (currentStep > 0) {
+ goToStep(currentStep - 1);
+ }
+ });
+
+ // On initial load, set up validation listeners for each input field
+ document.querySelectorAll('input, select').forEach(el => {
+ el.addEventListener('input', function() {
+ // remove error class if any
+ if (this.classList.contains('error')) {
+ this.classList.remove('error');
+ this.parentElement.querySelector('.error-msg').classList.remove('error-visible');
+ }
+ });
+ });
+
+ // Prevent form submissions from default (already handled in listeners)
+ document.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => e.preventDefault()));
+
+ // Initialize
+ goToStep(1);
+</script>
+
+</body>
+</html>
